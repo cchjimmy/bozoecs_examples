@@ -93,11 +93,13 @@
       "jsr:@std/fs@^1.0.24",
       "jsr:@std/http@^1.1.2",
       "jsr:BozoECS@*",
+      "jsr:app@*",
       "jsr:quadtree@*",
       "npm:@webgpu/types@~0.1.71"
     ],
     "links": {
       "jsr:BozoECS": {},
+      "jsr:app": {},
       "jsr:quadtree": {
         "dependencies": [
           "jsr:@std/assert@^1.0.19"

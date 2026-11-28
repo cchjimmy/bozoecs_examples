@@ -1,0 +1,9 @@
+{
+	"name": "app",
+	"exports": "./mod.ts",
+	"compilerOptions": {
+		"lib": [
+			"dom"
+		]
+	}
+}

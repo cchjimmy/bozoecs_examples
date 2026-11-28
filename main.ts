@@ -32,10 +32,8 @@ function isPrivate(networkInterfaces: Deno.NetworkInterfaceInfo) {
 }
 const hostname = Deno.networkInterfaces().find(
   (v) => v.family == "IPv4" && !isPrivate(v),
-)?.address;
-if (hostname) {
-  Deno.serve({ hostname }, (req) => serveDir(req));
-}
+)?.address ?? "localhost";
+Deno.serve({ hostname, port: 8080 }, (req) => serveDir(req));
 
 async function watchExample(
   examplePath: string,
