@@ -6,13 +6,8 @@ import {
 } from "../../ecs/entities.ts";
 import {
   Camera,
-  Circle,
-  Color,
-  Health,
   IsPlayer,
-  OnScreen,
   QtRect,
-  Rect,
   Transform,
   Velocity,
 } from "../../ecs/components.ts";
@@ -48,7 +43,7 @@ import {
   drawRects,
   drawTexts,
 } from "../../ecs/systems/drawing.ts";
-import { entityT, World } from "bozoecs";
+import { World } from "bozoecs";
 import { Quadtree } from "quadtree";
 import { isQtreeElm } from "./utils.ts";
 import ctx from "../resizingCanvas/api.ts";

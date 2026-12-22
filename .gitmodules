@@ -4,3 +4,6 @@
 [submodule "lib/gl-matrix"]
 	path = lib/gl-matrix
 	url = https://github.com/toji/gl-matrix.git
+[submodule "lib/matter-js"]
+	path = lib/matter-js
+	url = https://github.com/liabru/matter-js.git

@@ -149,8 +149,9 @@ export class Quadtree {
 
   eraseExact(shape: QtreeShapes): void {
     const index = this._reverse.get(shape);
+	if (index == undefined) return;
     this._reverse.delete(shape);
-    if (index) this._storage.get(index)?.delete(shape);
+    this._storage.get(index)?.delete(shape);
   }
 
   clear(): void {

@@ -11,7 +11,7 @@ export type QtreePoint = { x: number; y: number };
 export type QtreeShapes = QtreeRect | QtreeCircle | QtreeLine | QtreePoint;
 
 /**
- * using vector representation of Line {x1, y1, x2, y2}, calculates x in origin {x1, y1} + x * dir {x2 - x1, y2 - y1}, which gives the point that Point {px, py} intersects perpendicularly
+ * Using vector representation of Line {x1, y1, x2, y2}, calculates x in Origin {x1, y1} + x * Dir {x2 - x1, y2 - y1}, such that x is the percentage perpendicular intersection made by Point {px, py}.
  */
 function _perpendicularCoefficient(
   x1: number,
@@ -60,10 +60,10 @@ export function rectContainRect(a: QtreeRect, b: QtreeRect): boolean {
   const sinB = b.rad ? Math.sin(b.rad) : 0;
   let contained = true;
   for (let i = 0; i < 4; i++) {
-    const pointX =
-      b.x + b.width * cosB * (i % 2) + b.height * -sinB * Math.floor(i / 2);
-    const pointY =
-      b.y + b.width * sinB * (i % 2) + b.height * cosB * Math.floor(i / 2);
+    const pointX = b.x + b.width * cosB * (i % 2) +
+      b.height * -sinB * Math.floor(i / 2);
+    const pointY = b.y + b.width * sinB * (i % 2) +
+      b.height * cosB * Math.floor(i / 2);
     let coeff = _perpendicularCoefficient(
       a.x,
       a.y,
@@ -104,12 +104,11 @@ export function rectIntersectRect(a: QtreeRect, b: QtreeRect): boolean {
     let minY = Infinity;
     let maxY = -Infinity;
     for (let i = 0; i < 4; i++) {
-      const pointX =
-        r2.x +
+      const pointX = r2.x +
         r2.width * cos2 * (i % 2) +
         r2.height * -sin2 * Math.floor(i / 2);
-      const pointY =
-        r2.y + r2.width * sin2 * (i % 2) + r2.height * cos2 * Math.floor(i / 2);
+      const pointY = r2.y + r2.width * sin2 * (i % 2) +
+        r2.height * cos2 * Math.floor(i / 2);
       const coeffX = _perpendicularCoefficient(
         r1.x,
         r1.y,
@@ -149,16 +148,15 @@ export function rectIntersectRay(a: QtreeRect, b: QtreeLine): boolean {
   const sin = a.rad ? Math.sin(a.rad) : 0;
   let prev = -2;
   for (let i = 0; i < 4; i++) {
-    const dot =
-      (a.x +
-        a.width * cos * (i % 2) +
-        a.height * -sin * Math.floor(i / 2) +
-        -b.x1) *
+    const dot = (a.x +
+          a.width * cos * (i % 2) +
+          a.height * -sin * Math.floor(i / 2) +
+          -b.x1) *
         normalX +
       (a.y +
-        a.width * sin * (i % 2) +
-        a.height * cos * Math.floor(i / 2) +
-        -b.y1) *
+          a.width * sin * (i % 2) +
+          a.height * cos * Math.floor(i / 2) +
+          -b.y1) *
         normalY;
     if (prev != -2 && prev * dot < 0) return true;
     prev = dot;
@@ -169,12 +167,10 @@ export function lineIntersectRay(
   QtreeLine: QtreeLine,
   ray: QtreeLine,
 ): boolean {
-  const d =
-    (ray.x2 - ray.x1) * (QtreeLine.y2 - QtreeLine.y1) -
+  const d = (ray.x2 - ray.x1) * (QtreeLine.y2 - QtreeLine.y1) -
     (QtreeLine.x2 - QtreeLine.x1) * (ray.y2 - ray.y1);
   if (d == 0) return false;
-  const t =
-    (1 / d) *
+  const t = (1 / d) *
     -(
       -(QtreeLine.x1 - ray.x1) * (ray.y2 - ray.y1) +
       (QtreeLine.y1 - ray.y1) * (ray.x2 - ray.x1)
@@ -243,11 +239,11 @@ export function rectIntersectCircle(a: QtreeRect, b: QtreeCircle): boolean {
   );
   return (s >= 0 && s <= 1) || (t >= 0 && t <= 1)
     ? (a.width / 2 - circleXTransformed) ** 2 < (a.width / 2 + b.radius) ** 2 &&
-        (a.height / 2 - circleYTransformed) ** 2 <
-          (a.height / 2 + b.radius) ** 2
+      (a.height / 2 - circleYTransformed) ** 2 <
+        (a.height / 2 + b.radius) ** 2
     : (Math.abs(a.width / 2 - circleXTransformed) - a.width / 2) ** 2 +
         (Math.abs(a.height / 2 - circleYTransformed) - a.height / 2) ** 2 <
-        b.radius * b.radius;
+      b.radius * b.radius;
 }
 export function rectContainLine(a: QtreeRect, b: QtreeLine): boolean {
   const cos = a.rad ? Math.cos(a.rad) : 1;
@@ -334,17 +330,18 @@ export function rectIntersectLine(a: QtreeRect, b: QtreeLine): boolean {
       (b.x2 - a.x) * cos + (b.y2 - a.y) * sin,
       (b.x2 - a.x) * -sin + (b.y2 - a.y) * cos,
     )
-  )
+  ) {
     return true;
+  }
   for (let i = 0; i < 4; i++) {
-    const x1 =
-      a.x + a.width * cos * +(i == 1 || i == 2) + a.height * -sin * +(i > 1);
-    const y1 =
-      a.y + a.width * sin * +(i == 1 || i == 2) + a.height * cos * +(i > 1);
-    const x2 =
-      a.x + a.width * cos * +(i < 2) + a.height * -sin * +(i == 1 || i == 2);
-    const y2 =
-      a.y + a.width * sin * +(i < 2) + a.height * cos * +(i == 1 || i == 2);
+    const x1 = a.x + a.width * cos * +(i == 1 || i == 2) +
+      a.height * -sin * +(i > 1);
+    const y1 = a.y + a.width * sin * +(i == 1 || i == 2) +
+      a.height * cos * +(i > 1);
+    const x2 = a.x + a.width * cos * +(i < 2) +
+      a.height * -sin * +(i == 1 || i == 2);
+    const y2 = a.y + a.width * sin * +(i < 2) +
+      a.height * cos * +(i == 1 || i == 2);
     if (_lineIntersectLine(x1, y1, x2, y2, b.x1, b.y1, b.x2, b.y2)) return true;
   }
   return false;
@@ -362,7 +359,7 @@ export function circleIntersectLine(a: QtreeCircle, b: QtreeLine): boolean {
 export function circleIntersectCircle(a: QtreeCircle, b: QtreeCircle): boolean {
   return (
     (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) <
-    (a.radius + b.radius) * (a.radius + b.radius)
+      (a.radius + b.radius) * (a.radius + b.radius)
   );
 }
 export function circleContainPoint(a: QtreeCircle, b: QtreePoint): boolean {

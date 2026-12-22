@@ -25,12 +25,10 @@
       import { default as examples } from "./examples.json" with { type: "json" };
 
       addRow(true, "Example", "Description", "Supported devices", "Developers");
-      const temp = [];
       for (const example of examples) {
         const linkToExample = document.createElement("a");
         linkToExample.href = example.url;
         linkToExample.innerText = example.name;
-        temp.length = 0;
         const supports = example.supports.join(", ");
         let devLen = example.developers.length;
         const developers = example.developers.reduce((acc, x) => {

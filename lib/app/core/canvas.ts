@@ -8,8 +8,8 @@ function initWindowStyles() {
 			margin: 0px;
 			padding: 0px;
 			overflow: hidden;
-			width: 90%;
-			height: 90%;
+			width: 100%;
+			height: 100%;
 			background-color: #181818;
 			touch-action: none;
 			user-select: none;
