@@ -40,8 +40,8 @@ function drawRect(
   ctx.transform(c, s, -s, c, t.x, t.y);
   ctx.fillStyle = color;
   ctx.fillRect(
-    -r.width * 0.5,
-    -r.height * 0.5,
+    -r.width * t.scaleX * 0.5,
+    -r.height * t.scaleY * 0.5,
     r.width * t.scaleX,
     r.height * t.scaleY,
   );
@@ -61,34 +61,27 @@ function handleDrawing(world: World) {
     const t = world.getComponent(e, Transform);
     const r = world.getComponent(e, Rect);
     const o = world.getComponent(e, Obstacle);
-    const height = (r.height - o.gapHeight) * 0.5;
     drawRect(
       ctx,
       {
         x: t.x,
-        y: t.y + (o.gapHeight + height) * 0.5,
+        y: t.y + (o.gapHeight + r.height) * 0.5,
         scaleX: 1,
         scaleY: 1,
         rad: 0,
       },
-      {
-        width: r.width,
-        height,
-      },
+      r,
     );
     drawRect(
       ctx,
       {
         x: t.x,
-        y: t.y - (o.gapHeight + height) * 0.5,
+        y: t.y - (o.gapHeight + r.height) * 0.5,
         scaleX: 1,
         scaleY: 1,
         rad: 0,
       },
-      {
-        width: r.width,
-        height,
-      },
+      r,
     );
   });
 
@@ -122,7 +115,7 @@ function handleInput(world: World) {
     const v = world.getComponent(e, Velocity);
     a.y = config.grav;
     if (Keys.justPressed[" "] || Pointer.justPressed) {
-      a.y = -config.grav * 2e1;
+      a.y = -config.grav * 15;
       v.x = v.y = 0;
       world.setComponent(e, Velocity, v);
     }
@@ -206,7 +199,7 @@ function addPlayer(world: World): number {
 }
 
 function addObstacle(world: World): number {
-  const e = addRect(world, 0, 0, config.pipe.width, config.pipe.height);
+  const e = addRect(world, 0, 0, 0, config.pipe.width, config.pipe.height);
   world.addComponent(e, Obstacle);
   return e;
 }
@@ -231,8 +224,7 @@ function resetObstacle(obstacle: number) {
   const t = game.getComponent(obstacle, Transform);
   const r = game.getComponent(obstacle, Rect);
   const o = game.getComponent(obstacle, Obstacle);
-  const gapHeight = o.gapHeight;
-  t.y = Math.random() * (canvas.height - gapHeight) + gapHeight * 0.5;
+  t.y = Math.random() * (canvas.height - o.gapHeight) + o.gapHeight * 0.5;
   t.x = canvas.width + r.width * 0.5;
   game.setComponent(obstacle, Transform, t);
 }
