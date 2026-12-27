@@ -91,9 +91,7 @@
     "@webgpu/types@0.1.71": {
       "integrity": "sha512-mMy8/ODcKhab808co15eW+yN+HgXoQxRQHTiBV9Mrvl1r0ufnid7YOcI+gi4eUWSWl9ezD6TW2KXccrL8HCh2A=="
     },
-    "matter-js@0.20.0": {
-      "integrity": "sha512-iC9fYR7zVT3HppNnsFsp9XOoQdQN2tUyfaKg4CHLH8bN+j6GT4Gw7IH2rP0tflAebrHFw730RR3DkVSZRX8hwA=="
-    }
+    "matter-js@0.20.0": {}
   },
   "workspace": {
     "dependencies": [
@@ -114,7 +112,8 @@
         "dependencies": [
           "jsr:@std/assert@^1.0.19"
         ]
-      }
+      },
+      "npm:matter-js@0.20.0": {}
     }
   }
 }

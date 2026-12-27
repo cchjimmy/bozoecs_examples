@@ -1,4 +1,4 @@
-import { entityT, World } from "bozoecs";
+import { World } from "bozoecs";
 import { default as config } from "../config.json" with { type: "json" };
 
 // singletons
@@ -110,6 +110,8 @@ function handleMovement(world: World) {
     v.y += a.y * dt;
     t.x += v.x * dt;
     t.y += v.y * dt;
+    world.setComponent(e, Transform, t);
+    world.setComponent(e, Velocity, v);
   });
 }
 
@@ -122,17 +124,18 @@ function handleInput(world: World) {
     if (Keys.justPressed[" "] || Pointer.justPressed) {
       a.y = -config.grav * 2e1;
       v.x = v.y = 0;
+      world.setComponent(e, Velocity, v);
     }
+    world.setComponent(e, Acceleration, a);
   });
 }
 
 function resetGame(world: World) {
   GameState.bestScore = parseInt(localStorage.getItem("best") || "0");
 
-  GameState.bestScore =
-    GameState.currentScore > GameState.bestScore
-      ? GameState.currentScore
-      : GameState.bestScore;
+  GameState.bestScore = GameState.currentScore > GameState.bestScore
+    ? GameState.currentScore
+    : GameState.bestScore;
   GameState.currentScore = 0;
 
   localStorage.setItem("best", GameState.bestScore.toString());
@@ -143,6 +146,7 @@ function resetGame(world: World) {
   world.query({ and: [Obstacle] }).forEach((e) => {
     const v = world.getComponent(e, Velocity);
     v.x = -config.pipe.baseSpeed;
+    world.setComponent(e, Velocity, v);
     resetObstacle(e);
   });
 }
@@ -186,51 +190,51 @@ function drawBackground(ctx: CanvasRenderingContext2D, color: string = "") {
 }
 
 // entity
-function addRect(world: World, x = 0, y = 0, rad = 0, w = 10, h = 10): entityT {
+function addRect(world: World, x = 0, y = 0, rad = 0, w = 10, h = 10): number {
   const e = world.addEntity();
-  const t = world.addComponent(e, Transform);
-  t.x = x;
-  t.y = y;
-  t.rad = rad;
-  const r = world.addComponent(e, Rect);
-  r.width = w;
-  r.height = h;
+  world.addComponent(e, Transform, { x, y, rad });
+  world.addComponent(e, Rect, { width: w, height: h });
   world.addComponent(e, Velocity);
   world.addComponent(e, Acceleration);
   return e;
 }
 
-function addPlayer(world: World): entityT {
+function addPlayer(world: World): number {
   const player = addRect(world);
   world.addComponent(player, PlayerControl);
   return player;
 }
 
-function addObstacle(world: World): entityT {
-  const e = addRect(world);
-  const r = world.getComponent(e, Rect);
+function addObstacle(world: World): number {
+  const e = addRect(world, 0, 0, config.pipe.width, config.pipe.height);
   world.addComponent(e, Obstacle);
-  r.width = config.pipe.width;
-  r.height = config.pipe.height;
   return e;
 }
 
-function resetPlayer(player: entityT) {
+function resetPlayer(player: number) {
   const t = game.getComponent(player, Transform);
   const v = game.getComponent(player, Velocity);
   const a = game.getComponent(player, Acceleration);
   t.x = canvas.width * 0.15;
   t.y = canvas.height * 0.5;
-  v.x = v.y = a.x = a.y = 0;
+  v.x =
+    v.y =
+    a.x =
+    a.y =
+      0;
+  game.setComponent(player, Transform, t);
+  game.setComponent(player, Velocity, v);
+  game.setComponent(player, Acceleration, a);
 }
 
-function resetObstacle(obstacle: entityT) {
+function resetObstacle(obstacle: number) {
   const t = game.getComponent(obstacle, Transform);
   const r = game.getComponent(obstacle, Rect);
   const o = game.getComponent(obstacle, Obstacle);
   const gapHeight = o.gapHeight;
   t.y = Math.random() * (canvas.height - gapHeight) + gapHeight * 0.5;
   t.x = canvas.width + r.width * 0.5;
+  game.setComponent(obstacle, Transform, t);
 }
 
 document.onkeydown = (e) => {
@@ -273,7 +277,12 @@ resetGame(game);
 
 (function loop() {
   requestAnimationFrame(loop);
-  game.update([handleDrawing, handleInput, handleCollision, handleMovement]);
+  game.update([
+    handleDrawing,
+    handleInput,
+    handleCollision,
+    handleMovement,
+  ]);
   Pointer.justReleased = false;
   Pointer.justPressed = false;
   for (const key in Keys.justPressed) {

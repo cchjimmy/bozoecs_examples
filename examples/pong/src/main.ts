@@ -1,4 +1,4 @@
-import { entityT, World } from "bozoecs";
+import { World } from "bozoecs";
 import { default as config } from "./config.json" with { type: "json" };
 
 const canvas = document.querySelector("canvas");
@@ -73,6 +73,7 @@ function handlePlayerControl(world: World) {
       }
     }
     v.y = (v.y / Math.abs(v.y || 1)) * config.paddle.speed;
+    world.setComponent(e, Velocity, v);
   });
 }
 
@@ -88,6 +89,7 @@ function move(world: World) {
     const v = world.getComponent(e, Velocity);
     p.x += v.x * dt;
     p.y += v.y * dt;
+    world.setComponent(e, Position, p);
   });
 }
 
@@ -167,10 +169,9 @@ function checkGoal(world: World) {
 }
 
 // entity
-function addPlayerPaddle(x: number, y: number, isLeft: boolean): entityT {
+function addPlayerPaddle(x: number, y: number, isLeft: boolean): number {
   const e = addRect(x, y, config.paddle.width, config.paddle.height);
-  const pc = w.addComponent(e, PlayerControl);
-  pc.isLeft = isLeft;
+  w.addComponent(e, PlayerControl, { isLeft });
   return e;
 }
 
@@ -180,16 +181,11 @@ function addRect(
   width: number,
   height: number,
   color: string = "white",
-): entityT {
+): number {
   const e = w.addEntity();
-  const p = w.addComponent(e, Position);
-  const r = w.addComponent(e, Rect);
+  const p = w.addComponent(e, Position, { x, y });
+  const r = w.addComponent(e, Rect, { width, height, color });
   w.addComponent(e, Velocity);
-  p.x = x;
-  p.y = y;
-  r.width = width;
-  r.height = height;
-  r.color = color;
   return e;
 }
 
@@ -200,16 +196,15 @@ function addText(
   txtColor: string = "black",
   fontSize: number = 20,
   backgroundColor: string = "rgba(0,0,0,0)",
-): entityT {
+): number {
   const e = w.addEntity();
-  const t = w.addComponent(e, Text);
-  const p = w.addComponent(e, Position);
-  t.content = txt;
-  t.color = txtColor;
-  t.fontSize = fontSize;
-  t.backgroundColor = backgroundColor;
-  p.x = x;
-  p.y = y;
+  const t = w.addComponent(e, Text, {
+    content: txt,
+    color: txtColor,
+    fontSize,
+    backgroundColor,
+  });
+  const p = w.addComponent(e, Position, { x, y });
   return e;
 }
 
@@ -298,10 +293,14 @@ function reset() {
   rad *= Math.random() > 0.5 ? 1 : -1;
   rad += Math.random() > 0.5 ? Math.PI : 0;
   rotate(ballV, rad);
+  w.setComponent(ball, Position, ballP);
+  w.setComponent(ball, Velocity, ballV);
   const pLP = w.getComponent(playerLeft, Position);
   const pRP = w.getComponent(playerRight, Position);
   pLP.y = config.playArea.height * 0.5;
   pRP.y = config.playArea.height * 0.5;
+  w.setComponent(playerLeft, Position, pLP);
+  w.setComponent(playerRight, Position, pRP);
 }
 
 function rotate(vec2: { x: number; y: number }, rad: number) {
@@ -316,10 +315,11 @@ function rotate(vec2: { x: number; y: number }, rad: number) {
 function onGoal() {
   const t = w.getComponent(goalTexts, Text);
   t.content = `${scores.left} : ${scores.right}`;
+  w.setComponent(goalTexts, Text, t);
   reset();
 }
 
-function onCollision(e: entityT, other: entityT) {
+function onCollision(e: number, other: number) {
   const p = w.getComponent(e, Position);
   const p1 = w.getComponent(other, Position);
   const r = w.getComponent(e, Rect);
@@ -382,6 +382,10 @@ function onCollision(e: entityT, other: entityT) {
       v.y < 0 && (v.y *= -1);
     }
   }
+  w.setComponent(e, Position, p);
+  w.setComponent(other, Position, p1);
+  w.setComponent(e, Velocity, v);
+  w.setComponent(other, Velocity, v1);
 }
 
 const scores = { left: 0, right: 0 };
@@ -390,6 +394,7 @@ const goalTexts = addText(`${scores.left} : ${scores.right}`);
 const t = w.getComponent(goalTexts, Text);
 t.color = "white";
 t.fontSize = 40;
+w.setComponent(goalTexts, Text, t);
 
 let dtMilli = 0;
 let timeMilli = 0;
