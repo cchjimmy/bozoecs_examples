@@ -17,8 +17,8 @@ const examples = Deno.readDirSync(path);
 for (const example of examples) {
   if (!example.isDirectory) continue;
   const examplePath = path + "/" + example.name;
-  emptyDir(examplePath + "/build");
-  buildExample(examplePath, options);
+  await emptyDir(examplePath + "/build");
+  await buildExample(examplePath, options);
   watchExample(examplePath, options);
 }
 
@@ -59,5 +59,5 @@ async function buildExample(
 
 async function emptyDir(path: string) {
   if (!(await exists(path))) return;
-  Deno.remove(path, { recursive: true });
+  await Deno.remove(path, { recursive: true });
 }
