@@ -46,8 +46,6 @@ function random(min: number, max: number): number {
       const v = world.getComponent(e, Velocity);
       p.x += v.x * dt;
       p.y += v.y * dt;
-      world.setComponent(e, Position, p);
-      world.setComponent(e, Velocity, v);
     });
   }
   function bounce(world: World) {
@@ -63,8 +61,6 @@ function random(min: number, max: number): number {
         v.y *= -1;
         p.y = p.y < canvas.height * 0.5 ? c.radius : canvas.height - c.radius;
       }
-      world.setComponent(e, Position, p);
-      world.setComponent(e, Velocity, v);
     });
   }
 

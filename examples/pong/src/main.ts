@@ -73,9 +73,7 @@ function handlePlayerControl(world: World) {
       }
     }
     v.y = (v.y / Math.abs(v.y || 1)) * config.paddle.speed;
-    world.setComponent(e, Velocity, v);
-  });
-}
+  }); }
 
 function drawBackgound() {
   if (!ctx || !canvas) return;
@@ -89,7 +87,6 @@ function move(world: World) {
     const v = world.getComponent(e, Velocity);
     p.x += v.x * dt;
     p.y += v.y * dt;
-    world.setComponent(e, Position, p);
   });
 }
 
@@ -293,14 +290,10 @@ function reset() {
   rad *= Math.random() > 0.5 ? 1 : -1;
   rad += Math.random() > 0.5 ? Math.PI : 0;
   rotate(ballV, rad);
-  w.setComponent(ball, Position, ballP);
-  w.setComponent(ball, Velocity, ballV);
   const pLP = w.getComponent(playerLeft, Position);
   const pRP = w.getComponent(playerRight, Position);
   pLP.y = config.playArea.height * 0.5;
   pRP.y = config.playArea.height * 0.5;
-  w.setComponent(playerLeft, Position, pLP);
-  w.setComponent(playerRight, Position, pRP);
 }
 
 function rotate(vec2: { x: number; y: number }, rad: number) {
@@ -315,7 +308,6 @@ function rotate(vec2: { x: number; y: number }, rad: number) {
 function onGoal() {
   const t = w.getComponent(goalTexts, Text);
   t.content = `${scores.left} : ${scores.right}`;
-  w.setComponent(goalTexts, Text, t);
   reset();
 }
 
@@ -382,10 +374,6 @@ function onCollision(e: number, other: number) {
       v.y < 0 && (v.y *= -1);
     }
   }
-  w.setComponent(e, Position, p);
-  w.setComponent(other, Position, p1);
-  w.setComponent(e, Velocity, v);
-  w.setComponent(other, Velocity, v1);
 }
 
 const scores = { left: 0, right: 0 };
@@ -394,7 +382,6 @@ const goalTexts = addText(`${scores.left} : ${scores.right}`);
 const t = w.getComponent(goalTexts, Text);
 t.color = "white";
 t.fontSize = 40;
-w.setComponent(goalTexts, Text, t);
 
 let dtMilli = 0;
 let timeMilli = 0;

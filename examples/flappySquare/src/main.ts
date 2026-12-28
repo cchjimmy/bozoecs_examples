@@ -103,8 +103,6 @@ function handleMovement(world: World) {
     v.y += a.y * dt;
     t.x += v.x * dt;
     t.y += v.y * dt;
-    world.setComponent(e, Transform, t);
-    world.setComponent(e, Velocity, v);
   });
 }
 
@@ -117,9 +115,7 @@ function handleInput(world: World) {
     if (Keys.justPressed[" "] || Pointer.justPressed) {
       a.y = -config.grav * 15;
       v.x = v.y = 0;
-      world.setComponent(e, Velocity, v);
     }
-    world.setComponent(e, Acceleration, a);
   });
 }
 
@@ -139,7 +135,6 @@ function resetGame(world: World) {
   world.query({ and: [Obstacle] }).forEach((e) => {
     const v = world.getComponent(e, Velocity);
     v.x = -config.pipe.baseSpeed;
-    world.setComponent(e, Velocity, v);
     resetObstacle(e);
   });
 }
@@ -215,9 +210,6 @@ function resetPlayer(player: number) {
     a.x =
     a.y =
       0;
-  game.setComponent(player, Transform, t);
-  game.setComponent(player, Velocity, v);
-  game.setComponent(player, Acceleration, a);
 }
 
 function resetObstacle(obstacle: number) {
@@ -226,7 +218,6 @@ function resetObstacle(obstacle: number) {
   const o = game.getComponent(obstacle, Obstacle);
   t.y = Math.random() * (canvas.height - o.gapHeight) + o.gapHeight * 0.5;
   t.x = canvas.width + r.width * 0.5;
-  game.setComponent(obstacle, Transform, t);
 }
 
 document.onkeydown = (e) => {
